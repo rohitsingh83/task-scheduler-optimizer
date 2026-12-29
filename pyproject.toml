@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muhurat"
+version = "1.0.0"
+description = "Plans who does what, and when, and proves that no plan is better"
+requires-python = ">=3.11"
+dependencies = ["numba>=0.66", "numpy>=2"]
+
+[project.scripts]
+muhurat = "muhurat.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+include = ["muhurat*"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]

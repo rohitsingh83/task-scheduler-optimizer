@@ -1,0 +1,12 @@
+res_id,skills,shift_start_h,shift_end_h,max_hours_per_day,name,rate,overtime_h,days_off,breaks
+chacha,host|drive|carry,8,20,12,Mahesh chacha,0,2,,
+ravi,drive|carry|sound,8,19,10,Ravi,0,3,,
+kiran,drive|flowers|carry,10,19,9,Kiran,0,3,,
+salim,tent|carry,8,18,10,Salim (tent),200,3,,
+bablu,tent|carry,8,18,10,Bablu (tent),200,3,,
+deepak,lights|sound,10,19,9,Deepak (lights),250,3,,
+bua,flowers,7,16,9,Sunita bua,0,2,,
+gopal,cook,7,19,12,Gopal halwai,250,2,,
+munna,cook|carry,9,19,10,Munna (kitchen),250,2,,
+shabnam,mehndi,10,20,10,Shabnam (mehndi),300,2,,
+neha,photo,9,21,10,Neha (photos),400,2,,

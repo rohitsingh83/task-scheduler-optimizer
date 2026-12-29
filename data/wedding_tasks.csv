@@ -1,0 +1,35 @@
+task_id,duration_h,deadline_h,priority,skill,depends_on,name,earliest_h,place,hard,pause
+list,1,10,4,host,,Final guest list,0,Home,,
+cards,6,18,2,drive,list,Hand out last cards,0,Town,,yes
+sabzi,2,13,4,cook|drive,list,Buy sabzi,0,Mandi,,
+lehenga,1,17,5,drive,,Collect the lehenga,0,Town,,
+sherwani,1,37,4,drive,,Sherwani fitting,0,Town,,
+jewel,1,38,5,host|drive,,Bring the jewellery,0,Town,,
+tentin,2,12,4,tent|carry,,Tent truck,0,Lawn,,
+pandal,7,35,4,tent|tent,tentin,Raise the big tent,0,Lawn,,yes
+stage,4,35,3,tent,pandal,Build the stage,0,Lawn,,yes
+mandap,4,59,5,tent,pandal,Build the mandap,0,Lawn,,yes
+wiring,5,38,4,lights,pandal,Wire the lawn,0,Lawn,,yes
+jhalar,3,19,3,lights,,Fairy lights at home,0,Home,,
+mithai,7,38,3,cook,list,Make mithai,0,Kitchen,,yes
+boxes,3,43,2,carry,mithai,Pack mithai boxes,0,Kitchen,,
+mandi,2,34,4,flowers|drive,,Buy roses,31,Mandi,,
+haldideco,2,37,3,flowers,mandi,Haldi decor,0,Home,,
+haldi,2,40,5,host|photo,haldideco,Haldi,35,Home,,
+mehndi,6,44,5,mehndi,haldi,Bride's mehndi,0,Home,,
+mehndi2,5,62,2,mehndi,haldi,Family mehndi,0,Home,,
+sangeet,3,45,4,sound|photo,haldi,Sangeet,42,Home,,
+speakers,2,62,3,sound,wiring|stage,Set up sound,0,Lawn,,
+chairs,3,58,2,carry|carry,pandal,Set out 300 chairs,0,Lawn,,
+guests,2,59,5,drive,,Fetch guests from the station,57,Station,,
+pandit,1,65,5,drive,,Bring pandit ji,62,Town,,
+ice,1,62,3,drive,,Fetch ice and paneer,57,Mandi,,
+prep,5,59,4,cook,sabzi,Cut and grind,0,Kitchen,,yes
+dinner,7,66.5,5,cook,prep,Cook dinner for 300,55,Kitchen,,
+deco,4,63,5,flowers,mandap|mandi,Flowers on the mandap,0,Lawn,,
+gate,3,64,3,flowers,pandal|mandi,Flowers on the gate,0,Lawn,,
+varmala,1,63,4,flowers,mandi,String the varmala,0,Home,,
+lights,1,65,4,lights,wiring|deco,Test all lights,0,Lawn,,
+counter,1,67,4,cook|carry,dinner|chairs,Lay the food counters,0,Lawn,,
+baraat,1,66,5,host|photo,gate|speakers|guests,Baraat arrives,65,Lawn,,
+phera,2,69,5,host|photo,baraat|lights|varmala|pandit|jewel,Pheras,66,Lawn,yes,

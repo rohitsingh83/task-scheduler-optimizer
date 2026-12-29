@@ -15,8 +15,8 @@ from .model import Scenario
 EPS = 1e-9
 
 
-def _open_hours(s: Scenario, team: list[str], days: int) -> list[tuple[float, float]]:
-    """When everyone in the team may work, overtime included, as a sorted list of intervals."""
+def _open_hours(s: Scenario, team: list[str], days: int, overtime: bool) -> list[tuple[float, float]]:
+    """When everyone in the team may work, as a sorted list of intervals."""
     people = {p.res_id: p for p in s.people}
     out = []
     for day in range(days):
@@ -24,7 +24,8 @@ def _open_hours(s: Scenario, team: list[str], days: int) -> list[tuple[float, fl
         cuts = []
         for q in team:
             p = people[q]
-            lo, _, hi = shift(p, day)
+            lo, end, late = shift(p, day)
+            hi = late if overtime else end
             a, b = max(a, lo), min(b, hi)
             cuts += p.breaks
         at = a
@@ -42,12 +43,17 @@ def prepare(s: Scenario, plan: list[dict]):
     rows = sorted(plan, key=lambda r: (r["start_h"], r["end_h"]))
     days = int(max((r["end_h"] for r in plan), default=0) // 24) + 15
     tasks = {t.task_id: t for t in s.tasks}
+    people = {p.res_id: p for p in s.people}
     teams, last, out = {}, {}, []
     for r in rows:
         t = tasks[r["task_id"]]
-        key = tuple(r["people"])
+        # A task that may pause goes home at closing time, unless the plan has overtime for it.
+        # Any other task that runs late is finished the same day.
+        stays = not t.pause or any(b % 24 > shift(people[q], int(a // 24))[1] + EPS or b % 24 == 0
+                                   for q in r["people"] for a, b in r["segments"])
+        key = tuple(r["people"]), stays
         if key not in teams:
-            teams[key] = _open_hours(s, r["people"], days)
+            teams[key] = _open_hours(s, r["people"], days, stays)
             teams[key] = (teams[key], [a for a, _ in teams[key]])
         waits = [(d, 0.0) for d in t.depends_on if any(x["task_id"] == d for x in plan)]
         for q in r["people"]:

@@ -225,6 +225,10 @@ class Solver:
         if self.engine != "greedy":
             busy, used = empty(self.c.data)
             tidy(self.c.data, np.array(self.c.order, np.int64), self.choice, busy, used)
+            total = int(load(self.c.data, self.choice, busy, used))
+            if total < self.total:                           # moving left can also save a little
+                self.total, self.by = total, "search"
+                self._note()
         self.took = time.perf_counter() - self.began
         self.finished.set()
         return self
