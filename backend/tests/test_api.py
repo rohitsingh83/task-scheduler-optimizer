@@ -74,6 +74,14 @@ def test_saving():
     assert web.get(f"/api/saved/{i}").status_code == 404
 
 
+def test_public_server_shares_nothing(monkeypatch):
+    monkeypatch.setattr("muhurat.api.PUBLIC", True)
+    r = web.post("/api/solve", json={"scenario": brief().to_dict(), "engine": "greedy", "seconds": 1})
+    assert r.status_code == 200 and "run" not in r.json()
+    assert web.get("/api/saved").status_code == web.get("/api/runs").status_code == 403
+    assert web.post("/api/saved", json={"name": "Mine", "scenario": WEDDING}).status_code == 403
+
+
 def test_every_run_is_logged(solved):
     web.post("/api/solve", json={"scenario": brief().to_dict(), "engine": "greedy", "seconds": 1})
     last = web.get("/api/runs").json()[0]

@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
-import { download, get, post, type Person, type Scenario, type Task } from "./api";
+import { download, post, type Person, type Scenario, type Task } from "./api";
 
-type Saved = { id: number; name: string; saved_at: string };
+type Saved = { id: number; name: string; saved_at: string; scenario: Scenario };
+const KEY = "muhurat-plans";
+/** Plans stay in this browser, so nobody else can see them. */
+const kept = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; } };
+const keep = (plans: Saved[]) => {
+  try { localStorage.setItem(KEY, JSON.stringify(plans)); } catch { throw new Error("This browser has no room to save, or does not allow it. Download the tables instead."); }
+};
 const blankTask = (n: number): Task => ({ task_id: `T${n}`, name: "", duration_h: 2, deadline_h: 24, priority: 3, skills: [], depends_on: [], earliest_h: 0, place: "", hard: false, pause: false, pin_start_h: null, pin_people: null });
 const blankPerson = (n: number): Person => ({ res_id: `R${n}`, name: "", skills: [], shift_start_h: 9, shift_end_h: 18, max_hours_per_day: 9, rate: 0, overtime_h: 0, days_off: [], breaks: [], days: {} });
 const list = (text: string) => text.split(",").map((x) => x.trim()).filter(Boolean);
 
 export default function Data({ scenario, onOpen }: { scenario: Scenario; onOpen: (s: Scenario) => void }) {
   const [s, setS] = useState<Scenario>(() => structuredClone(scenario));
-  const [saved, setSaved] = useState<Saved[]>([]);
+  const [saved, setSaved] = useState<Saved[]>(kept);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
   const [files, setFiles] = useState<{ tasks?: File; people?: File }>({});
-  const refresh = () => get<Saved[]>("/api/saved").then(setSaved, () => {});
-  useEffect(() => { refresh(); }, []);
+  const change = (plans: Saved[]) => { keep(plans); setSaved(plans); };
 
   const task = (i: number, change: Partial<Task>) => setS({ ...s, tasks: s.tasks.map((t, n) => (n === i ? { ...t, ...change } : t)) });
   const person = (i: number, change: Partial<Person>) => setS({ ...s, people: s.people.map((p, n) => (n === i ? { ...p, ...change } : p)) });
@@ -39,14 +44,14 @@ export default function Data({ scenario, onOpen }: { scenario: Scenario; onOpen:
           <label>Name <input value={s.name} maxLength={80} onChange={(e) => setS({ ...s, name: e.target.value })} /></label>
           <label>First day <input type="date" value={s.start_date} onChange={(e) => setS({ ...s, start_date: e.target.value })} /></label>
           <button className="main" onClick={() => attempt(async () => { await post("/api/csv", s); onOpen({ ...s, name: s.name || "My plan" }); })}>Plan it</button>
-          <button onClick={() => attempt(async () => { await post("/api/saved", { name: s.name || "My plan", scenario: s }); await refresh(); setNote("Saved."); })}>Save</button>
+          <button onClick={() => attempt(async () => { await post("/api/csv", s); const name = s.name || "My plan"; change([{ id: Date.now(), name, saved_at: new Date().toISOString(), scenario: { ...s, name } }, ...kept()]); setNote("Saved in this browser."); })}>Save</button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         {note && <p className="note" role="status">{note}</p>}
         {saved.length > 0 && <ul className="saved">{saved.map((x) => (
           <li key={x.id}><span>{x.name}</span> <small>{new Date(x.saved_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
-            <button className="plain" onClick={() => attempt(async () => onOpen(await get<Scenario>(`/api/saved/${x.id}`)))}>Open</button>
-            <button className="plain danger" onClick={() => attempt(async () => { await fetch(`/api/saved/${x.id}`, { method: "DELETE" }); await refresh(); })}>Delete</button></li>))}</ul>}
+            <button className="plain" onClick={() => onOpen(x.scenario)}>Open</button>
+            <button className="plain danger" onClick={() => attempt(async () => { change(kept().filter((k) => k.id !== x.id)); })}>Delete</button></li>))}</ul>}
       </section>
 
       <section className="paper">
