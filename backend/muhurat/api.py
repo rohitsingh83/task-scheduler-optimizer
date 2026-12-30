@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,11 +21,12 @@ from .options import GOALS, Goal, goal_from
 from .scenarios import SAMPLES
 from .simulate import risk
 from .solve import Solver
-from .store import Store
+from .store import PATH, Store
 
 ROOT = Path(__file__).resolve().parents[2]
 app = FastAPI(title="Muhurat", description="Plans who does what, and when.")
-store = Store()
+PUBLIC = os.environ.get("MUHURAT_PUBLIC") == "1"     # on the open internet, nothing one visitor sends is shown to another
+store = Store(":memory:" if PUBLIC else PATH)
 busy = threading.BoundedSemaphore(2)            # two plans at a time keep the machine responsive
 MAX_BODY = 2_000_000
 
@@ -156,7 +158,8 @@ def _finish(solver: Solver, a: Ask) -> dict:
         hours = h.reshape(len(h), -1, per).max(axis=2).round(1).tolist()
     r.update(scenario=s.to_dict(), why=why, chain=chain(s, r["plan"], why), calendar=_calendar(s, solver.c.days),
              prices=hours, goal=solver.goal.__dict__, errors=check(s, r["plan"]))
-    r["run"] = store.log(s.name, a.goal, r)
+    if not PUBLIC:
+        r["run"] = store.log(s.name, a.goal, r)
     return r
 
 
@@ -273,19 +276,24 @@ def export_plan(a: ExportAsk):
     return PlainTextResponse(export.to_csv(s, plan), media_type="text/csv")
 
 
-@app.get("/api/saved")
+def shared():
+    if PUBLIC:
+        raise HTTPException(403, "Plans are not kept on the public server. The page saves them in your browser.")
+
+
+@app.get("/api/saved", dependencies=[Depends(shared)])
 def saved():
     return store.scenarios()
 
 
-@app.post("/api/saved")
+@app.post("/api/saved", dependencies=[Depends(shared)])
 def save(a: SaveAsk):
     s = _scenario(a.scenario)
     s.name = a.name
     return {"id": store.save(a.name, s.to_dict())}
 
 
-@app.get("/api/saved/{i}")
+@app.get("/api/saved/{i}", dependencies=[Depends(shared)])
 def load(i: int):
     body = store.scenario(i)
     if body is None:
@@ -293,13 +301,13 @@ def load(i: int):
     return body
 
 
-@app.delete("/api/saved/{i}")
+@app.delete("/api/saved/{i}", dependencies=[Depends(shared)])
 def forget(i: int):
     store.delete(i)
     return {"ok": True}
 
 
-@app.get("/api/runs")
+@app.get("/api/runs", dependencies=[Depends(shared)])
 def runs():
     return store.runs()
 

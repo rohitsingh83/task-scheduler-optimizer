@@ -1,5 +1,7 @@
 # Muhurat मुहूर्त: a task scheduler that proves its plan is the best
 
+**[Try it live](https://muhurat-scheduler.vercel.app)** (the first visit after a quiet spell takes a few seconds to start)
+
 Give Muhurat a list of tasks and a team, and it decides who does what, and when. Then it goes one step further and proves that no better plan exists. In India a *muhurat* is the right moment for something important, so the main example is a wedding: 34 tasks, 11 people, three days, and pheras that must happen on time.
 
 ![The wedding plan as a wall calendar, stamped "No better plan exists"](docs/screenshots/plan.jpg)
@@ -133,7 +135,7 @@ More columns are optional. Tasks can have `name`, `earliest_h`, `place`, `hard` 
 | `POST /api/advance` | Moves the clock on and returns what is left to plan |
 | `POST /api/risk` | How often each task is on time if tasks overrun |
 | `POST /api/import`, `/api/export` | CSV in; CSV, calendar file or a message for one person out |
-| `/api/saved`, `/api/runs` | Scenarios and results, kept in SQLite |
+| `/api/saved`, `/api/runs` | Scenarios and results, kept in SQLite. Off when `MUHURAT_PUBLIC=1` |
 
 ## How it fits together
 
@@ -151,6 +153,6 @@ An *option* is one full choice for one task: who, when, and what it costs. A pla
 - Up to 120 tasks, 40 people and 31 days.
 - With 40 tasks or more it often finds the best plan but cannot prove it in 5 seconds. It then shows how far off the plan can be at most. OR-Tools proves more.
 - Travel times are for one city: the same at every hour, and typed in by hand.
-- There are no accounts. Anyone who can open the page can see the saved plans.
+- There are no accounts. Plans you save on the page stay in your own browser. The API can also keep them in SQLite; set `MUHURAT_PUBLIC=1` to turn that off on an open server.
 
 Tech: Python, Numba, NumPy, FastAPI, SQLite, React, TypeScript, Docker, GitHub Actions.
